@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hiệu ứng xóa Tan rã (TikTok Style)</title>
+    <!-- Nhúng thư viện chia chữ SplitType -->
+    <script src="https://unpkg.com/split-type"></script>
+    <style>
+        /* 1. PHONG CÁCH DARK MODE + GLASSMORPHISM */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+        body {
+            background-color: #0f0f13;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background-image: radial-gradient(circle at 15% 50%, rgba(147, 51, 234, 0.15), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.15), transparent 25%);
+        }
+
+        .glass-container {
+            background: rgba(30, 30, 40, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 { margin-top: 0; color: #fff; font-weight: 600; text-align: center; }
+
+        /* FORM NHẬP LIỆU */
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: border 0.3s;
+        }
+        input[type="text"]:focus { border-color: #9333ea; }
+        button.add-btn {
+            background: #9333ea;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.1s;
+        }
+        button.add-btn:hover { background: #a855f7; }
+        button.add-btn:active { transform: scale(0.95); }
+
+        /* DANH SÁCH */
+        .list { display: flex; flex-direction: column; gap: 10px; }
+        
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .list-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+        /* NÚT XÓA */
+        .delete-btn {
+            background: transparent;
+            color: #ef4444;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        .delete-btn:hover { background: rgba(239, 68, 68, 0.1); }
+        .delete-btn svg { width: 20px; height: 20px; }
+
+        /* 2. HIỆU ỨNG TAN RÃ (CHIA CHỮ) */
+        .char {
+            display: inline-block;
+            transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.8s ease;
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-container">
+        <h2>My Tasks</h2>
+        
+        <!-- Form nhập -->
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Nhập công việc mới..." autocomplete="off">
+            <button class="add-btn" onclick="addTask()">Thêm</button>
+        </div>
+
+        <!-- Danh sách -->
+        <div class="list" id="taskList">
+            <div class="list-item">
+                <span class="task-text">Làm bài tập Lập trình Web</span>
+                <button class="delete-btn" onclick="deleteTask(this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
+                </button>
+            </div>
+            <div class="list-item">
+                <span class="task-text">Nộp báo cáo nhóm 8</span>
+                <button class="delete-btn" onclick="deleteTask(this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // HÀM XÓA CÓ HIỆU ỨNG TAN RÃ
+        function deleteTask(button) {
+            // 1. Lấy thẻ div cha chứa item
+            const item = button.closest('.list-item');
+            // 2. Lấy phần text (không lấy nút xóa)
+            const textSpan = item.querySelector('.task-text');
+            
+            // 3. Dùng thư viện SplitType để tách từng chữ cái
+            const text = new SplitType(textSpan, { types: 'chars' });
+
+            // 4. Ẩn nút xóa đi cho đỡ vướng
+            button.style.display = 'none';
+
+            // 5. Tạo hiệu ứng rơi rụng cho từng chữ cái
+            const chars = text.chars;
+            chars.forEach((char, index) => {
+                // Random độ trễ cho từng chữ
+                const delay = Math.random() * 0.2; 
+                // Random hướng bay (lên, xuống, trái, phải)
+                const x = (Math.random() - 0.5) * 100;
+                const y = (Math.random() * 50) + 20; // Bay xuống dưới
+                const rotate = (Math.random() - 0.5) * 90; // Xoay ngẫu nhiên
+
+                char.style.transitionDelay = `${delay}s`;
+                
+                // Kích hoạt CSS transform
+                setTimeout(() => {
+                    char.style.transform = `translate(${x}px, ${y}px) rotate(${rotate}deg) scale(0.5)`;
+                    char.style.opacity = '0';
+                }, 10);
+            });
+
+            // 6. Xóa thẻ div sau khi animation chạy xong (1 giây)
+            setTimeout(() => {
+                item.style.transition = 'all 0.4s ease';
+                item.style.height = '0';
+                item.style.padding = '0';
+                item.style.margin = '0';
+                item.style.border = 'none';
+                
+                setTimeout(() => item.remove(), 400);
+            }, 800);
+        }
+
+        // HÀM THÊM CÔNG VIỆC
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const list = document.getElementById('taskList');
+            const newItem = document.createElement('div');
+            newItem.className = 'list-item';
+            newItem.innerHTML = `
+                <span class="task-text">${val}</span>
+                <button class="delete-btn" onclick="deleteTask(this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
+                </button>
+            `;
+            list.prepend(newItem); // Thêm lên đầu
+            input.value = '';
+        }
+    </script>
+</body>
+</html>

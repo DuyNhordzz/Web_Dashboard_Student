@@ -1,17 +1,160 @@
-/* assets/css/style.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* =========================================
+   1. BIẾN CSS CHO CÁC CHẾ ĐỘ (THEME)
+   ========================================= */
+
+/* CHẾ ĐỘ TỐI (MẶC ĐỊNH) */
+:root {
+    --bg-color: #0f111a;
+    --bg-gradient: radial-gradient(circle at 15% 50%, rgba(124, 58, 237, 0.12), transparent 30%), radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.1), transparent 30%);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --sidebar-bg: rgba(15, 17, 26, 0.6);
+    --table-hover: rgba(255, 255, 255, 0.03);
+    --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* CHẾ ĐỘ SÁNG */
+[data-theme="light"] {
+    --bg-color: #e2e8f0;
+    --bg-gradient: radial-gradient(circle at 15% 50%, rgba(124, 58, 237, 0.1), transparent 30%), radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.1), transparent 30%);
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(0, 0, 0, 0.05);
+    --sidebar-bg: rgba(255, 255, 255, 0.8);
+    --table-hover: rgba(0, 0, 0, 0.02);
+    --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+/* =========================================
+   2. HIỆU ỨNG CHUYỂN ĐỔI MƯỢT MÀ (FALLBACK)
+   ========================================= */
+body, .glass-card, .sidebar-glass, .table-glass, .nav-link, .form-control-glass, h2, p, td, th {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* =========================================
+   3. GIAO DIỆN CHÍNH
+   ========================================= */
 body {
-    background-color: #f4f6f9; /* Màu nền xám nhạt */
-    font-family: Arial, sans-serif;
+    background-color: var(--bg-color) !important;
+    background-image: var(--bg-gradient) !important;
+    background-attachment: fixed;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-main) !important;
+    margin: 0;
+    overflow-x: hidden;
 }
 
-/* Tùy chỉnh thanh menu bên trái */
-.sidebar {
-    width: 250px;
+/* Ghi đè màu chữ phụ của Bootstrap */
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* Thanh Menu Kính Mờ */
+.sidebar-glass {
+    background: var(--sidebar-bg) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid var(--glass-border);
+    width: 260px;
     min-height: 100vh;
-    background-color: #0d6efd !important;
 }
 
-.sidebar .nav-link:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-    border-radius: 5px;
+.sidebar-glass .nav-link {
+    color: var(--text-muted) !important;
+    border-radius: 12px;
+    margin-bottom: 5px;
+}
+
+.sidebar-glass .nav-link:hover, .sidebar-glass .nav-link.active {
+    color: var(--text-main) !important;
+    background: var(--glass-bg);
+    transform: translateX(5px);
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.15);
+    border: 1px solid var(--glass-border);
+}
+
+/* Thẻ Kính Mờ (Glass Cards) */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+.glass-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px 0 rgba(124, 58, 237, 0.15);
+}
+
+/* Chữ phát sáng (Tự đổi màu theo theme) */
+.text-glow-purple { color: #a78bfa !important; text-shadow: 0 0 15px rgba(167, 139, 250, 0.6); }
+.text-glow-green { color: #34d399 !important; text-shadow: 0 0 15px rgba(52, 211, 153, 0.6); }
+.text-glow-yellow { color: #fbbf24 !important; text-shadow: 0 0 15px rgba(251, 191, 36, 0.6); }
+.text-glow-red { color: #f87171 !important; text-shadow: 0 0 15px rgba(248, 113, 113, 0.6); }
+
+/* Chỉnh màu chữ phát sáng cho chế độ Sáng (để dễ đọc hơn) */
+[data-theme="light"] .text-glow-purple { color: #6d28d9 !important; text-shadow: none; }
+[data-theme="light"] .text-glow-green { color: #047857 !important; text-shadow: none; }
+[data-theme="light"] .text-glow-yellow { color: #b45309 !important; text-shadow: none; }
+[data-theme="light"] .text-glow-red { color: #b91c1c !important; text-shadow: none; }
+
+/* Bảng dữ liệu Kính Mờ */
+.table-glass {
+    --bs-table-bg: transparent !important;
+    --bs-table-color: var(--text-main) !important;
+    --bs-table-hover-bg: var(--table-hover) !important;
+    --bs-table-hover-color: var(--text-main) !important;
+    margin-bottom: 0;
+}
+.table-glass > :not(caption) > * > * {
+    background-color: transparent !important;
+    color: var(--text-main) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    padding: 15px;
+}
+.table-glass th { color: var(--text-muted) !important; font-weight: 500; text-transform: uppercase; }
+.table-glass tbody tr { transition: background 0.2s; }
+
+/* Badge thời gian */
+.badge.bg-dark {
+    background-color: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* Form Input Kính Mờ */
+.form-control-glass {
+    background: rgba(0,0,0,0.1) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-main) !important;
+    border-radius: 10px;
+    padding: 12px;
+}
+[data-theme="light"] .form-control-glass { background: rgba(255,255,255,0.5) !important; }
+.form-control-glass:focus {
+    box-shadow: 0 0 10px rgba(124,58,237,0.3) !important;
+    border-color: #7c3aed !important;
+}
+
+/* =========================================
+   4. HIỆU ỨNG CHUYỂN NỀN LAN TỎA (VIEW TRANSITIONS)
+   ========================================= */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+    z-index: 1;
+}
+::view-transition-new(root) {
+    z-index: 9999;
 }
