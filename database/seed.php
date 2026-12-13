@@ -27,20 +27,20 @@ try {
     $stmtSub->execute(['WEB101', 'Lập trình Web', 3]);
     $stmtSub->execute(['DB201', 'Cơ sở dữ liệu', 3]);
 
-    // Lịch học
+    // Lịch học (Tự động lấy ngày hôm nay và ngày mai)
     $stmtCS = $pdo->prepare("INSERT INTO class_sections (subject_id, lecturer, semester, room) VALUES (?, ?, ?, ?)");
     $stmtCS->execute([1, 'ThS. Nguyễn Văn A', 'HK1_2024', 'A101']);
     $stmtCS->execute([2, 'TS. Trần Thị B', 'HK1_2024', 'B202']);
     $stmtSch = $pdo->prepare("INSERT INTO schedules (class_section_id, study_date, start_time, end_time) VALUES (?, ?, ?, ?)");
-    $stmtSch->execute([1, date('Y-m-d'), '07:30', '09:30']);
+    $stmtSch->execute([1, date('Y-m-d'), '07:30', '09:30']); 
     $stmtSch->execute([2, date('Y-m-d', strtotime('+1 day')), '09:45', '11:45']);
 
-    // ĐIỂM SỐ (Mới thêm)
+    // ĐIỂM SỐ
     $stmtGr = $pdo->prepare("INSERT INTO grades (student_id, subject_id, semester, component_score, final_score, status) VALUES (?,?,?,?,?,?)");
     $stmtGr->execute([1, 1, 'HK1_2024', 8.5, 8.0, 'passed']);
     $stmtGr->execute([1, 2, 'HK1_2024', 7.5, 7.8, 'passed']);
 
-    // HỌC PHÍ (Mới thêm)
+    // HỌC PHÍ
     $stmtT = $pdo->prepare("INSERT INTO tuition (student_id, semester, amount, paid_amount, status) VALUES (?,?,?,?,?)");
     $stmtT->execute([1, 'HK1_2024', 12000000, 6000000, 'processing']);
 

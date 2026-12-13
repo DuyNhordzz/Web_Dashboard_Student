@@ -25,7 +25,7 @@ include __DIR__ . '/../includes/header.php';
                                 <small class="text-muted"><i class="bi bi-clock me-1"></i><?= date('d/m/Y H:i', strtotime($row['created_at'])) ?></small>
                             </div>
                             <!-- Class task-text dùng cho hiệu ứng tan rã -->
-                            <h5 class="fw-bold text-light mb-1 task-text"><?= htmlspecialchars($row['title']) ?></h5>
+                            <h5 class="fw-bold text-main mb-1 task-text"><?= htmlspecialchars($row['title']) ?></h5>
                             <p class="text-muted mb-0"><?= htmlspecialchars($row['content']) ?></p>
                         </div>
                         <button class="btn btn-outline-danger border-0 ms-3 fs-4" onclick="dissolveRow('noti-<?= $row['id'] ?>')">

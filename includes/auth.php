@@ -13,4 +13,12 @@ function require_login() {
 function is_logged_in() {
     return !empty($_SESSION['user_id']);
 }
+
+function require_admin() {
+    require_login();
+    if ($_SESSION['role'] !== 'admin') {
+        header('Location: /Web_Dashboard_Student/pages/dashboard.php');
+        exit;
+    }
+}
 ?>

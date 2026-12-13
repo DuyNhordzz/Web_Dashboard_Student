@@ -1,11 +1,18 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 require_login();
+
+// CHẶN ADMIN VÀO TRANG SINH VIÊN
+if ($_SESSION['role'] === 'admin') {
+    header('Location: ../admin/index.php');
+    exit;
+}
+
 require_once __DIR__ . '/../config/db.php';
 
 $studentId = $_SESSION['student_id'] ?? 0;
 
-// Lấy dữ liệu
+// Lấy dữ liệu thống kê
 $stmt = $pdo->prepare("SELECT COUNT(DISTINCT subject_id) FROM grades WHERE student_id = ?");
 $stmt->execute([$studentId]); $totalSubjects = $stmt->fetchColumn();
 
@@ -34,19 +41,18 @@ include __DIR__ . '/../includes/header.php';
     <main class="flex-grow-1 p-5">
         <div class="d-flex justify-content-between align-items-center mb-5">
             <div>
-                <h2 class="fw-bold mb-1">Xin chào, <?= htmlspecialchars($_SESSION['full_name'] ?? $_SESSION['username']) ?> 👋</h2>
+                <h2 class="fw-bold mb-1 text-main">Xin chào, <?= htmlspecialchars($_SESSION['full_name'] ?? $_SESSION['username']) ?> 👋</h2>
                 <p class="text-muted">Chào mừng bạn trở lại với không gian học tập.</p>
             </div>
             <div class="glass-card p-3 d-flex align-items-center" style="min-width: 200px;">
                 <i class="bi bi-person-circle fs-2 me-3 text-primary"></i>
                 <div>
-                    <div class="fw-bold text-white"><?= htmlspecialchars($_SESSION['student_code'] ?? '') ?></div>
+                    <div class="fw-bold text-main"><?= htmlspecialchars($_SESSION['student_code'] ?? '') ?></div>
                     <div class="small text-muted">Sinh viên</div>
                 </div>
             </div>
         </div>
 
-        <!-- 4 Thẻ Thống Kê Kính Mờ -->
         <div class="row g-4 mb-5">
             <div class="col-md-3">
                 <div class="glass-card p-4 h-100">
@@ -62,7 +68,7 @@ include __DIR__ . '/../includes/header.php';
             </div>
             <div class="col-md-3">
                 <div class="glass-card p-4 h-100">
-                    <div class="text-muted small fw-bold mb-2 text-uppercase">Điểm Trung Bình</div>
+                    <div class="text-muted small fw-bold mb-2 text-uppercase">Điểm TB</div>
                     <div class="fs-2 fw-bold text-glow-yellow"><?= htmlspecialchars($avg) ?></div>
                 </div>
             </div>
@@ -74,10 +80,9 @@ include __DIR__ . '/../includes/header.php';
             </div>
         </div>
 
-        <!-- Bảng Lịch Học Kính Mờ -->
-        <div class="glass-card p-4">
+        <div class="glass-card p-4 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 class="mb-0 fw-bold text-white"><i class="bi bi-calendar-event me-2 text-primary"></i>Lịch học sắp tới</h5>
+                <h5 class="mb-0 fw-bold text-main"><i class="bi bi-calendar-event me-2 text-primary"></i>Lịch học sắp tới</h5>
             </div>
             <div class="table-responsive">
                 <table class="table table-glass align-middle">
@@ -91,19 +96,28 @@ include __DIR__ . '/../includes/header.php';
                         <tr id="row-<?= $row['id'] ?>">
                             <td><?= date('d/m/Y', strtotime($row['study_date'])) ?></td>
                             <td><span class="badge bg-dark border border-secondary text-light"><?= substr($row['start_time'],0,5) ?> - <?= substr($row['end_time'],0,5) ?></span></td>
-                            <td class="fw-bold text-light task-text"><?= htmlspecialchars($row['subject_name']) ?></td>
-                            <td><?= htmlspecialchars($row['room']) ?></td>
+                            <td class="fw-bold text-main task-text"><?= htmlspecialchars($row['subject_name']) ?></td>
+                            <td class="text-main"><?= htmlspecialchars($row['room']) ?></td>
                             <td class="text-muted"><?= htmlspecialchars($row['lecturer']) ?></td>
                             <td class="text-end">
-                                <!-- Nút Xóa test hiệu ứng tan rã -->
                                 <button class="btn btn-sm btn-outline-danger border-0" onclick="dissolveRow('row-<?= $row['id'] ?>')">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
+                    <?php if (!$upcoming): ?>
+                        <tr><td colspan="6" class="text-center text-muted py-4">Không có lịch học sắp tới.</td></tr>
+                    <?php endif; ?>
                     </tbody>
                 </table>
+            </div>
+        </div>
+
+        <div class="glass-card p-4">
+            <h5 class="mb-4 fw-bold text-main"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Phân Bổ Điểm Số</h5>
+            <div style="position: relative; height: 300px; width: 100%; display: flex; justify-content: center;">
+                <canvas id="myChart"></canvas>
             </div>
         </div>
     </main>

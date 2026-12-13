@@ -6,7 +6,12 @@ require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/auth.php';
 
 if (is_logged_in()) {
-    header('Location: pages/dashboard.php');
+    // Nếu đã đăng nhập, tự động chuyển hướng đúng vai trò
+    if ($_SESSION['role'] === 'admin') {
+        header('Location: admin/index.php');
+    } else {
+        header('Location: pages/dashboard.php');
+    }
     exit;
 }
 
@@ -19,12 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || $password === '') {
         $error = 'Vui lòng nhập đầy đủ tài khoản và mật khẩu.';
     } else {
-        $stmt = $pdo->prepare("SELECT id, username, password_hash, role FROM users WHERE username = ? LIMIT 1");
+        $stmt = $pdo->prepare("SELECT id, username, password_hash, role, status FROM users WHERE username = ? LIMIT 1");
         $stmt->execute([$username]);
         $user = $stmt->fetch();
 
         if (!$user) {
             $error = 'Tài khoản không tồn tại.';
+        } elseif ($user['status'] != 1) {
+            $error = 'Tài khoản đã bị khóa.';
         } elseif (!password_verify($password, $user['password_hash'])) {
             $error = 'Mật khẩu không đúng.';
         } else {
@@ -41,8 +48,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['student_code']  = $sv['student_code'];
                     $_SESSION['full_name']     = $sv['full_name'];
                 }
+                // Sinh viên vào Dashboard sinh viên
+                header('Location: pages/dashboard.php');
+            } else {
+                // Admin vào thẳng trang Quản trị
+                header('Location: admin/index.php');
             }
-            header('Location: pages/dashboard.php');
             exit;
         }
     }
@@ -55,14 +66,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Đăng nhập - Student Hub</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
-    <link rel="stylesheet" href="/Web_Dashboard_Student/assets/css/style.css">
+    <link rel="stylesheet" href="/Web_Dashboard_Student/assets/style.css">
 </head>
 <body class="d-flex align-items-center" style="min-height:100vh">
     <div class="container" style="max-width:420px">
         <div class="glass-card p-5">
             <div class="text-center mb-4">
                 <i class="bi bi-hexagon-fill text-primary fs-1" style="text-shadow: 0 0 20px rgba(124,58,237,0.8);"></i>
-                <h4 class="mt-3 fw-bold text-white">STUDENT HUB</h4>
+                <h4 class="mt-3 fw-bold text-main">STUDENT HUB</h4>
                 <p class="text-muted small">Hệ thống mô phỏng quản lý sinh viên</p>
             </div>
 
@@ -74,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <form method="post">
                 <div class="mb-3">
-                    <label class="form-label text-muted small fw-bold">Mã sinh viên / Email</label>
+                    <label class="form-label text-muted small fw-bold">Mã sinh viên / Tài khoản Admin</label>
                     <input type="text" name="username" class="form-control form-control-glass" required autofocus>
                 </div>
                 <div class="mb-4">

@@ -1,32 +1,27 @@
-// --- 1. LOGIC CHUYỂN ĐỔI SÁNG/TỐI (VIEW TRANSITIONS API) ---
-
-// Lấy theme hiện tại (mặc định là 'dark')
+// ==========================================
+// 1. LOGIC CHUYỂN ĐỔI SÁNG/TỐI (VIEW TRANSITIONS API)
+// ==========================================
 const currentTheme = localStorage.getItem('theme') || 'dark';
 document.documentElement.setAttribute('data-theme', currentTheme);
 
-// Hàm cập nhật Icon và Text trên nút bấm
 function updateThemeButton(theme) {
     const icon = document.getElementById('theme-icon');
     const text = document.getElementById('theme-text');
     
     if (icon && text) {
         if (theme === 'light') {
-            // Nếu đang ở Light Mode, hiện icon Mặt Trăng
             icon.className = 'bi bi-moon-stars-fill me-2 fs-5';
             text.innerText = 'Chế độ Tối';
         } else {
-            // Nếu đang ở Dark Mode, hiện icon Mặt Trời
             icon.className = 'bi bi-sun-fill me-2 fs-5';
             text.innerText = 'Chế độ Sáng';
         }
     }
 }
 
-// Hàm chuyển đổi có hiệu ứng lan tỏa từ con trỏ chuột
 function toggleTheme(event) {
     const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     
-    // Nếu trình duyệt không hỗ trợ (VD: Firefox cũ), chuyển đổi bình thường
     if (!document.startViewTransition) {
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);
@@ -34,23 +29,19 @@ function toggleTheme(event) {
         return;
     }
 
-    // Lấy tọa độ click chuột
     const x = event.clientX;
     const y = event.clientY;
-    // Tính bán kính để hình tròn phủ kín toàn bộ màn hình
     const endRadius = Math.hypot(
         Math.max(x, innerWidth - x),
         Math.max(y, innerHeight - y)
     );
 
-    // Kích hoạt API View Transition
     const transition = document.startViewTransition(() => {
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);
         updateThemeButton(newTheme);
     });
 
-    // Tạo hiệu ứng hình tròn lan rộng (Clip-path)
     transition.ready.then(() => {
         const clipPath = [
             `circle(0px at ${x}px ${y}px)`,
@@ -60,7 +51,7 @@ function toggleTheme(event) {
         document.documentElement.animate(
             { clipPath: clipPath },
             {
-                duration: 700, // Thời gian lan tỏa (0.7s)
+                duration: 700,
                 easing: 'ease-in-out',
                 pseudoElement: '::view-transition-new(root)'
             }
@@ -68,25 +59,22 @@ function toggleTheme(event) {
     });
 }
 
-// Kích hoạt icon đúng với theme đã lưu khi tải trang
 document.addEventListener("DOMContentLoaded", () => {
     updateThemeButton(currentTheme);
 });
 
-
-// --- 2. LOGIC HIỆU ỨNG XÓA TAN RÃ (TIKTOK STYLE) ---
+// ==========================================
+// 2. HIỆU ỨNG XÓA TAN RÃ (TIKTOK STYLE)
+// ==========================================
 function dissolveRow(rowId) {
     const row = document.getElementById(rowId);
     if (!row) return;
 
-    // Tìm thẻ chứa text cần tan rã (class .task-text)
     const textElement = row.querySelector('.task-text');
     
     if (textElement && typeof SplitType !== 'undefined') {
-        // Tách từng chữ cái
         const text = new SplitType(textElement, { types: 'chars' });
         
-        // Hiệu ứng phân rã
         text.chars.forEach((char) => {
             const x = (Math.random() - 0.5) * 150; 
             const y = (Math.random() * 50) + 30;   
@@ -101,7 +89,6 @@ function dissolveRow(rowId) {
         });
     }
 
-    // Ẩn cả dòng sau khi chữ đã rơi xong
     setTimeout(() => {
         row.style.transition = 'all 0.4s ease';
         row.style.opacity = '0';
@@ -110,3 +97,40 @@ function dissolveRow(rowId) {
         setTimeout(() => row.remove(), 400);
     }, 600);
 }
+
+// ==========================================
+// 3. VẼ BIỂU ĐỒ (CHART.JS)
+// ==========================================
+document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('myChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Môn Đạt', 'Môn Rớt', 'Đang Học'],
+                datasets: [{
+                    data: [2, 0, 1], // Số liệu mẫu
+                    backgroundColor: [
+                        'rgba(52, 211, 153, 0.8)',
+                        'rgba(248, 113, 113, 0.8)',
+                        'rgba(251, 191, 36, 0.8)'
+                    ],
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#94a3b8', font: { family: 'Inter', size: 14 } }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+    }
+});

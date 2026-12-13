@@ -158,3 +158,6 @@ body {
 ::view-transition-new(root) {
     z-index: 9999;
 }
+.text-main {
+    color: var(--text-main) !important;
+}

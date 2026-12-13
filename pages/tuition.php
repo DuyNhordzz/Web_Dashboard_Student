@@ -28,7 +28,7 @@ include __DIR__ . '/../includes/header.php';
             <div class="col-md-4">
                 <div class="glass-card p-4">
                     <div class="text-muted small fw-bold text-uppercase mb-2">Tổng Học Phí</div>
-                    <div class="fs-3 fw-bold text-white"><?= number_format($totalAmount, 0, ',', '.') ?> đ</div>
+                    <div class="fs-3 fw-bold text-main"><?= number_format($totalAmount, 0, ',', '.') ?> đ</div>
                 </div>
             </div>
             <div class="col-md-4">
